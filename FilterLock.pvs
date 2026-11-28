@@ -56,7 +56,7 @@ BEGIN
       lock2T(proc: PROC) :  s`i(proc) <THREADS,
       lock2F(proc: PROC) :  s`i(proc) =THREADS,
 
-      lock6T(proc: PROC) :  member(s`qq(proc), s`C(proc)) AND NOT member(s`qq(proc), s`S(proc)),
+      lock6T(proc: PROC) :  NOT empty?(s`C(proc)),
       lock6F(proc: PROC) :  empty?(s`C(proc)),
 
       lock7T(proc: PROC) :  s`level(s`qq(proc))< s`i(proc),
@@ -135,7 +135,7 @@ BEGIN
                                       `C(proc) := remove(proc, fullset) ],
       lock5(proc:PROC)  :     s WITH [`S(proc) := add(proc, emptyset),
                                       `C(proc) := remove(proc, fullset) ],
-      %lock6T(proc:PROC) :     s WITH [`qq(proc):= choose({q:PROC | member(q, s`C(proc))}) ],
+      lock6T(proc:PROC) :     s WITH [`qq(proc) := choose(s`C(proc)) ],
       lock6F(proc:PROC) :     s WITH [`W(s`i(proc)) :=  add(proc, s`W( s`i(proc)) ) ],
       lock7F(proc:PROC) :     s WITH [`S(proc) := emptyset, `C(proc) := fullset ],
       lock7T(proc:PROC) :     s WITH [`S(proc) := add(s`qq(proc), s`S(proc)),
