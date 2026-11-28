@@ -134,15 +134,18 @@ inv_18 : LEMMA
 QQnotIn8(c:FilterLock.cState) : bool =
   FORALL p : c`pc(p)=pcL7
     IMPLIES NOT member(c`qq(p), c`S(p))
-inv_19 : LEMMA
-  invariant(co_ioa_inst, QQnotIn8)
-%%%%%%%%%%%%%%%%%
-
 %%%%%%%%%%%%%%%%%
 CAndS(c:FilterLock.cState) : bool =
   FORALL p, q :
     member(q, c`S(p)) IFF
       NOT member(q, c`C(p))
+inv_19_20 : LEMMA
+  invariant(co_ioa_inst, QQnotIn8) AND invariant(co_ioa_inst, CAndS)
+
+inv_19 : LEMMA
+  invariant(co_ioa_inst, QQnotIn8)
+%%%%%%%%%%%%%%%%%
+
 inv_20 : LEMMA
   invariant(co_ioa_inst, CAndS)
 %%%%%%%%%%%%%%%%%
