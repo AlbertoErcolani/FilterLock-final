@@ -73,8 +73,8 @@
 	(if (and (null (fetch "tran")) (null (fetch-hidden "tran")))
 		(then (let (( msg (shout "No transition defined.") )) (skip-msg msg :force-printing? t) ) (fail) )
 		(then
-			(with-labels (copy tran) (("cp-tran")) )
-			(hide cp-tran)
+			(with-labels (copy "tran") (("cp-tran")) )
+			(hide "cp-tran")
 		)
 	)
 	"Makes a copy of transitions."
@@ -86,9 +86,9 @@
 		(if (and (null (fetch "cp-tran")) (null (fetch-hidden "cp-tran")))
 			(then (let (( msg (shout "No transition defined.") )) (skip-msg msg :force-printing? t) ) (fail) )
 			(then
-				(reveal cp-tran)
-				(try (replace cp-tran index)
-					(hide cp-tran) (hide cp-tran) ) ; - No matter what, no need to undo.
+				(reveal "cp-tran")
+				(try (replace "cp-tran" index)
+					(hide "cp-tran") (hide "cp-tran") ) ; - No matter what, no need to undo.
 			)
 		)
 	)
@@ -98,7 +98,7 @@
 (defstep suspend (p s0 s1 alpha &optional susp-inv)
 	(then
 		(if (null susp-inv) ;-In case no lemma is suggested, go to the default one.
-			(with-labels (lemma inv_suspended_proc) (("_strat-susp-inv")))
+			(with-labels (lemma "inv_suspended_proc") (("_strat-susp-inv")))
 			(let (( inv_name (format nil "inv_elev_bounds~A" susp-inv) ))
 				(with-labels (lemma inv_name) (("_strat-susp-inv")))
 			)
@@ -106,7 +106,7 @@
 		(if (null (fetch "_strat-susp-inv"))
 			(let (( msg (shout "Could not load lemma, check the name.") )) (skip-msg msg :force-printing? t) )
 			(then	;- Proceed with the stategy.
-				(expand invariant "_strat-susp-inv") ;- expand invariant.
+				(expand "invariant" "_strat-susp-inv") ;- expand invariant.
 				(try
 					(inst "_strat-susp-inv" p s0 s1 alpha)
 					(then
@@ -115,9 +115,9 @@
 							(then (let (( msg (shout "No transition defined.") )) (skip-msg msg :force-printing? t) ) (fail) )
 							(then
 								(let (( msg (shout "transition defined.") )) (skip-msg msg :force-printing? t) )
-								(reveal cp-tran)
-								(replace cp-tran "_strat-susp-inv") ;- use reachability.
-								(hide cp-tran)
+								(reveal "cp-tran")
+								(replace "cp-tran" "_strat-susp-inv") ;- use reachability.
+								(hide "cp-tran")
 							)
 						)
 						(let (( new-label (format nil "susp-~A" p) ))
@@ -135,16 +135,16 @@
 )
 (defstep inv-induct ()
 	(then
-		(expand invariant)
-		(rule-induct reachable? + reachable?_induction)
-		(skos 1 s1)
+		(expand "invariant")
+		(rule-induct "reachable?" + "reachable?_induction")
+		(skos 1 "s1")
 		(flatten)
 		(branch
 			(split)
 			(
 				(grind); - Should deal with the initial state.
 				(then
-					(skolem -1 (s0 alpha))
+					(skolem -1 ("s0" "alpha"))
 					(with-labels (flatten) (("reach" "ind-hyp" "tran")))
 					(label "concl" 1)
 					(copy-tran)
@@ -157,16 +157,16 @@
 )
 (defstep inv-setup ()
 	(then
-		(expand invariant)
-		(rule-induct reachable? + reachable?_induction)
-		(skos 1 s1)
+		(expand "invariant")
+		(rule-induct "reachable?" + "reachable?_induction")
+		(skos 1 "s1")
 		(flatten)
 		(branch
 			(split)
 			(
 				(postpone)
 				(then
-					(skolem -1 (s0 alpha))
+					(skolem -1 ("s0" "alpha"))
 					(with-labels (flatten) (("reach" "ind-hyp" "tran")))
 					(label "concl" 1)
 					(copy-tran)
@@ -182,14 +182,14 @@
 	(then
 		(auto-rewrite-theory-with-importings "invariant" :importchain? nil)
 		(assert)
-		(rule-induct reachable? + reachable?_induction)
+		(rule-induct "reachable?" + "reachable?_induction")
 		(with-labels (skolem 1 "s1") (("ind-step")))
 		(flatten)
 		(branch
 			(split)
 			((postpone)
 			(then
-			(with-labels (then (skolem -1 (s0 alpha))(flatten)) (("reach" "ind-hyp" "tran" "ind-step")))		
+			(with-labels (then (skolem -1 ("s0" "alpha"))(flatten)) (("reach" "ind-hyp" "tran" "ind-step")))		
 			(postpone)
 			))
 		)
@@ -207,25 +207,42 @@
 	"Tries to discharge the branch by decision procedures: grind."
 	"Trivial case."
 )
+;; PVS 8: some prelude lemmas (e.g. card_1_has_1) became IFF; see notice.
+(defun antecedent-iff? (index)
+	(let ((f (fetch index)))
+		(and f (negation? f) (iff-or-boolean-equation? (args1 f)))
+	)
+)
+(defun notice-fnum (index)
+	(car (gather-fnums (s-forms *goal*) (extract-fnums-arg index) nil))
+)
 (defstep notice (index)
 	(then
 		(if (null (fetch index))
 			(then (let (( msg (shout "Indexed formula does not exist.") )) (skip-msg msg :force-printing? t) ) (fail) )
-			(apply (branch (split index) ((skip)(trivial)) ))
+			(then
+				(if (antecedent-iff? index) ; - PVS 8: keep only the forward implication.
+					(let ((fwd (notice-fnum index)) (rev (- (notice-fnum index) 1)))
+						(then (flatten fwd) (hide rev))
+					)
+					(skip)
+				)
+				(apply (branch (split index) ((skip)(trivial)) ))
+			)
 		)
 	)
-	"Discharges a premise of the shape: Prem IMPLIES Concl and Prem is easily provable."
+	"Discharges a premise of the shape: Prem IMPLIES Concl (or Prem IFF Concl) and Prem is easily provable."
 	"The premise was trivial, it was discharged."
 )
 (defstep for-alpha (&key lazy?)
 	(then
 		(if (and (null (fetch "alpha")) (null (fetch-hidden "alpha")))
 			(then
-				(with-labels(typepred alpha)((alpha)));;;-Inserts the antecedent with a name.
-				(act-rewrite) (assert alpha);;;-Now alpha is a disjunction, we try to discharge as many subcases automatically.
-				(branch (split alpha)
+				(with-labels(typepred "alpha")(("alpha")));;;-Inserts the antecedent with a name.
+				(act-rewrite) (assert "alpha");;;-Now alpha is a disjunction, we try to discharge as many subcases automatically.
+				(branch (split "alpha")
 					((
-						then(eta-alpha)(replace alpha tran :dir rl)(assert tran)(with-labels(flatten tran)(("pre" "eff")))(hide alpha)
+						then(eta-alpha)(replace "alpha" "tran" :dir rl)(assert "tran")(with-labels(flatten "tran")(("pre" "eff")))(hide "alpha")
 						(comment "Ready to prove this case: transition is expanded w.r.t. alpha")
 						(if (null lazy?) (trivial) (postpone))
 					))
@@ -255,10 +272,10 @@
 			(branch (with-labels (split index) (("conseq" "target")))
 				((postpone) ;;; - This is the branch inside which we want to work.
 				(then
-					(expand reachable? conseq)
-					(with-labels (flatten conseq) (("init-state" "ind-step")))
-					(inst ind-step s0 alpha)
-					(show reach) (show cp-tran) (assert)
+					(expand "reachable?" "conseq")
+					(with-labels (flatten "conseq") (("init-state" "ind-step")))
+					(inst "ind-step" "s0" "alpha")
+					(show "reach") (show "cp-tran") (assert)
 				))
 			)
 		)
@@ -270,15 +287,15 @@
 	(apply
 		(then
 			(with-labels (lemma name) (("temp-lemma")))
-			(expand invariant temp-lemma)
-			(inst temp-lemma s1)
-			(branch (with-labels (split temp-lemma) (("conseq" "target")))
+			(expand "invariant" "temp-lemma")
+			(inst "temp-lemma" "s1")
+			(branch (with-labels (split "temp-lemma") (("conseq" "target")))
 				((postpone) ;;; - This is the branch inside which we want to work.
 				(then
-					(expand reachable? conseq)
-					(with-labels (flatten conseq) (("init-state" "ind-step")))
-					(inst ind-step s0 alpha)
-					(show reach) (show cp-tran) (assert)
+					(expand "reachable?" "conseq")
+					(with-labels (flatten "conseq") (("init-state" "ind-step")))
+					(inst "ind-step" "s0" "alpha")
+					(show "reach") (show "cp-tran") (assert)
 				))
 			)
 		)
@@ -309,10 +326,10 @@
 (defstep top (&rest name)
 	(apply
 		(then
-			(label top-tmp-label (name) :push? T)
-			(hide top-tmp-label)
-			(show top-tmp-label)
-			(unlabel (name) top-tmp-label)
+			(label "top-tmp-label" (name) :push? T)
+			(hide "top-tmp-label")
+			(show "top-tmp-label")
+			(unlabel (name) "top-tmp-label")
 		)
 	)
 	"Brings an (antecedent/consequent) named formula to (-1/+1) position"
@@ -340,7 +357,7 @@
 (defstep reset-facts ()
 	(apply
 		(then
-			(with-labels (case true) (("true")))
+			(with-labels (case "true") (("true")))
 			(lisp (setq i-th-fact 0))
 		)
 	)
