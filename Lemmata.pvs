@@ -106,6 +106,7 @@ inv_15 : LEMMA
 IIsOne(c:FilterLock.cState) : bool =
   FORALL p : c`pc(p)=pcL1 OR c`pc(p)=pcIdle OR c`pc(p)=pcL12
     IMPLIES c`i(p)=1
+    
 inv_16 : LEMMA
   invariant(co_ioa_inst, IIsOne)
 %%%%%%%%%%%%%%%%%
@@ -236,6 +237,7 @@ WinnerIsNotVictim(c:FilterLock.cState) : bool =
   FORALL p, q, (j:nat) : j>0 AND (Winner(c, p, j) AND 
     (Competitor(c, q, j) AND p/=q))
       IMPLIES c`victim(j)/=p
+      
 inv_2 : LEMMA
   invariant(co_ioa_inst, WinnerIsNotVictim)
 %%%%%%%%%%%%%%%%%
@@ -245,6 +247,7 @@ Lemma3(c:FilterLock.cState) : bool =
   FORALL (j:nat) :
     (EXISTS p : (Competitor(c, p, j)))
       IMPLIES Competitor(c, c`victim(j), j)
+
 inv_3 : LEMMA
   invariant(co_ioa_inst, Lemma3)
 %%%%%%%%%%%%%%%%%
@@ -255,6 +258,7 @@ NotWinner2(c:FilterLock.cState) : bool =
     j>0 AND card(c`W(j))=2+n
       IMPLIES
         NOT member(c`victim(j), c`W(j))
+
 inv_4 : LEMMA
   invariant(co_ioa_inst, NotWinner2)
 %%%%%%%%%%%%%%%%%
