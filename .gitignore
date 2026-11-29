@@ -1,0 +1,16 @@
+AbstractLock.summary
+actions.summary
+*.summary
+*.tccs
+*.jprf
+*.prf~
+*.pr
+pvsbin/*.prl
+inv_W_is_private
+inv_level_then_presence
+inv_level_in_pcL2
+pvsbin/*.bin
+pvsbin/*.log
+.vscode/
+.pvscontext
+orphaned-proofs.prf
