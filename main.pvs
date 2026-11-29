@@ -30,4 +30,13 @@ BEGIN
 	  invariant(co_ioa_inst, MutualExclusion)
 	%%%%%%%%%%%%%%%%%
 
+	%%%%%%%%%%%%%%%%%
+	% Model sanity check: every process can always take a step (no process is
+	% stuck because of a modelling error; busy waiting still counts as a step).
+	AlwaysEnabled(c:FilterLock.cState) : bool =
+	  FORALL (p:PROC) : EXISTS (alpha:action?) : proc(alpha)=p AND Precondition(alpha)(c)
+	inv_25 : THEOREM
+	  invariant(co_ioa_inst, AlwaysEnabled)
+	%%%%%%%%%%%%%%%%%
+
 END main

@@ -131,6 +131,17 @@ inv_18 : LEMMA
 %%%%%%%%%%%%%%%%%
 
 %%%%%%%%%%%%%%%%%
+IBounded(c:FilterLock.cState) : bool =
+  FORALL p : c`i(p)<=THREADS AND
+    ((c`pc(p)=pcL3 OR c`pc(p)=pcL4 OR c`pc(p)=pcL5 OR
+      c`pc(p)=pcL6 OR c`pc(p)=pcL7 OR c`pc(p)=pcL8 OR
+      c`pc(p)=pcL9 OR c`pc(p)=pcL10)
+     IMPLIES c`i(p)<THREADS)
+inv_24 : LEMMA
+  invariant(co_ioa_inst, IBounded)
+%%%%%%%%%%%%%%%%%
+
+%%%%%%%%%%%%%%%%%
 QQnotIn8(c:FilterLock.cState) : bool =
   FORALL p : c`pc(p)=pcL7
     IMPLIES NOT member(c`qq(p), c`S(p))
