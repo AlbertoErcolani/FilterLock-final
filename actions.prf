@@ -1,9 +1,25 @@
 (|actions|
  (|action?_TCC1| 0
-  (|action?_TCC1-0| "" 4004880033
+  (|action?_TCC1-3| "" 4004948414
    ("" (SUBTYPE-TCC) (("" (EXPAND "external") (("" (PROPAX) NIL NIL)) NIL))
     NIL)
    NIL "shostak"
+   (|action?| SUBTYPE "actions.LockInv(PROC.proc_inst)" "action?"
+    (34 35 34 53)))
+  (|action?_TCC1-2| "" 4004947995
+   ("" (SUBTYPE-TCC) (("" (EXPAND "external") (("" (PROPAX) NIL NIL)) NIL))
+    NIL)
+   ((|external| ADT-DEF-DECL "[action -> boolean]" |actions| NIL)
+    (|proc_inst| CONST-DECL "PROC" PROC NIL))
+   SHOSTAK
+   (|action?| SUBTYPE "actions.LockInv(PROC.proc_inst)" "action?"
+    (34 35 34 53)))
+  (|action?_TCC1-0| "" 4004880033
+   ("" (SUBTYPE-TCC) (("" (EXPAND "external") (("" (PROPAX) NIL NIL)) NIL))
+    NIL)
+   ((|external| ADT-DEF-DECL "[action -> boolean]" |actions| NIL)
+    (|proc_inst| CONST-DECL "PROC" PROC NIL))
+   SHOSTAK
    (|action?| SUBTYPE "actions.LockInv(PROC.proc_inst)" "action?"
     (34 35 34 53)))
   (|action?_TCC1-1| NIL 3829640387
